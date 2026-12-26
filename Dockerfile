@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 LABEL org.opencontainers.image.title="Trishula Win32 Native Sandbox" \
       org.opencontainers.image.description="Sub-ms Win32 Job Object + Restricted Low-Integrity Token sandbox supervisor and Python harness." \
