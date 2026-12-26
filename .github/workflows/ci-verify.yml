@@ -1,0 +1,43 @@
+name: CI Verify
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: CI Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install MinGW Cross-Compiler for Win32 Binary Verification
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-mingw-w64-x86-64
+
+      - name: Cross-Compile Win32 Sandbox Supervisor (-Wall -Wextra -Werror)
+        run: |
+          x86_64-w64-mingw32-gcc -O3 -Wall -Wextra -Werror src/trishula_native_sandbox.c -ladvapi32 -o trishula_native_sandbox.exe
+          test -s trishula_native_sandbox.exe
+
+      - name: Python Zero-Dependency & Unit Contract Gate
+        run: |
+          python -m py_compile win32_sandbox_harness.py tests/test_sandbox.py
+          python tests/test_sandbox.py
+          python win32_sandbox_harness.py --help

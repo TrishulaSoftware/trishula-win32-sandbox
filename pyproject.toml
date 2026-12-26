@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trishula-win32-sandbox"
+version = "1.0.0"
+description = "Sub-millisecond Win32 Job Object and Restricted Low-Integrity (S-1-16-4096) process sandbox with deterministic SHA-256 receipts."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Cliff Finneyfrock"}]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+win32-sandbox-harness = "win32_sandbox_harness:main"
+
+[tool.setuptools]
+py-modules = ["win32_sandbox_harness"]

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.exe
+*.pdb
+*.obj
+dist/
+build/
+*.egg-info/
+checksums/
+bandit-results.sarif

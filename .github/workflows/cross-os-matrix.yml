@@ -1,0 +1,44 @@
+name: Cross-Platform Matrix (Linux, macOS, Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cross-platform:
+    name: Matrix (${{ matrix.os }} - Py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile Native Win32 Binary on Windows Runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          gcc -O3 -Wall -Wextra -Werror src/trishula_native_sandbox.c -ladvapi32 -o trishula_native_sandbox.exe
+          if (-not (Test-Path trishula_native_sandbox.exe)) { exit 1 }
+
+      - name: Run Contract & Kernel Boundary Test Suite
+        run: |
+          python -m py_compile win32_sandbox_harness.py tests/test_sandbox.py
+          python tests/test_sandbox.py
